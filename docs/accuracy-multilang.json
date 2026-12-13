@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-13",
+  "scope": "typed transcripts only (native script, romanised, and mixed-script); speech recognition accuracy NOT measured",
+  "languages": {
+    "hi": {
+      "phrases": 17,
+      "filePhrases": 14,
+      "categoryAccuracyPct": 100,
+      "locationAccuracyPct": 100,
+      "severityTested": 3,
+      "severityAccuracyPct": 100,
+      "fullyCorrectPct": 100,
+      "commandsTested": 20,
+      "commandsPassed": 20,
+      "failures": []
+    },
+    "kn": {
+      "phrases": 16,
+      "filePhrases": 13,
+      "categoryAccuracyPct": 100,
+      "locationAccuracyPct": 100,
+      "severityTested": 3,
+      "severityAccuracyPct": 100,
+      "fullyCorrectPct": 100,
+      "commandsTested": 21,
+      "commandsPassed": 21,
+      "failures": []
+    },
+    "te": {
+      "phrases": 16,
+      "filePhrases": 13,
+      "categoryAccuracyPct": 100,
+      "locationAccuracyPct": 100,
+      "severityTested": 3,
+      "severityAccuracyPct": 100,
+      "fullyCorrectPct": 100,
+      "commandsTested": 21,
+      "commandsPassed": 21,
+      "failures": []
+    }
+  }
+}

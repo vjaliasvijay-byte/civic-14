@@ -1,0 +1,58 @@
+{
+  "version": 2,
+  "date": "2026-12-13",
+  "scope": "v2 place disambiguation and device-status typed transcripts (new test file; existing held-out set unchanged). Speech recognition accuracy NOT measured.",
+  "disambiguationPhrases": [
+    {
+      "text": "pothole in Madavakkam",
+      "lang": "en",
+      "expectedClarify": "location",
+      "expectedOptions": ["Medavakkam", "Madipakkam"],
+      "reply": "first",
+      "expectedResolved": "Medavakkam"
+    },
+    {
+      "text": "garbage near Madupakkam",
+      "lang": "en",
+      "expectedClarify": "location",
+      "expectedOptions": ["Madipakkam", "Manapakkam"],
+      "reply": "second",
+      "expectedResolved": "Manapakkam"
+    },
+    {
+      "text": "streetlight not working in Kadambakkam",
+      "lang": "en",
+      "expectedClarify": "location",
+      "expectedOptions": ["Adambakkam", "Kodambakkam"],
+      "reply": "Kodambakkam",
+      "expectedResolved": "Kodambakkam"
+    },
+    {
+      "text": "garbage in Madavakkam Chennai",
+      "lang": "en",
+      "expectedClarify": "location",
+      "expectedOptions": ["Medavakkam", "Madipakkam"],
+      "reply": "Madipakkam",
+      "expectedResolved": "Madipakkam"
+    },
+    {
+      "text": "pothole in Medavakkam",
+      "lang": "en",
+      "expectedClarify": null,
+      "expectedResolved": "Medavakkam"
+    },
+    {
+      "text": "garbage near Anna Nagar",
+      "lang": "en",
+      "expectedClarify": null,
+      "expectedResolved": "Anna Nagar"
+    }
+  ],
+  "deviceStatusPhrases": [
+    { "text": "what is the status of my complaint", "lang": "en", "expectedIntent": "status" },
+    { "text": "मेरी शिकायत की स्थिति क्या है", "lang": "hi", "expectedIntent": "status" },
+    { "text": "என் புகாரின் நிலை என்ன", "lang": "ta", "expectedIntent": "status" },
+    { "text": "ನನ್ನ ದೂರಿನ ಸ್ಥಿತಿ ಏನು", "lang": "kn", "expectedIntent": "status" },
+    { "text": "నా ఫిర్యాదు స్థితి ఏమిటి", "lang": "te", "expectedIntent": "status" }
+  ]
+}
