@@ -18,6 +18,7 @@ import voiceAdapter from '@/voice/voiceAdapter';
 import { startHandsFree } from '@/voice/handsFree';
 import api from '@/api/client';
 import { SUPPORTED_LANGS, detectDefaultLang, makeT, spellId, friendlyDate } from '@/i18n';
+import { loadScriptFont } from '@/i18n/fonts';
 import { createQueue } from '@/offline/queue';
 import { createConnection } from '@/api/connection';
 import type { Complaint, Draft, QueueAction } from '@/types';
@@ -62,6 +63,7 @@ export default function App() {
   const [lang, setLangState] = useState<string>(() => detectDefaultLang());
   useEffect(() => {
     if (typeof document !== 'undefined') document.documentElement.lang = lang;
+    loadScriptFont(lang); // Indic stylesheet injected only for the active language
   }, [lang]);
   const setLang = useCallback((l: string) => {
     const next = LANGS.includes(l) ? l : 'en';
@@ -546,7 +548,8 @@ export default function App() {
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none fixed -top-24 left-1/2 -translate-x-1/2 w-[380px] h-[240px] rounded-full bg-accent-light/15 blur-3xl -z-10"
+        className="pointer-events-none fixed -top-24 left-1/2 -translate-x-1/2 w-[380px] h-[240px] -z-10"
+        style={{ background: 'radial-gradient(closest-side, rgb(var(--cl-accent-light-rgb) / 0.12), transparent)' }}
       />
 
       <Header lang={lang} setLang={setLang} theme={theme} toggleTheme={toggleTheme} t={t} />
@@ -565,7 +568,7 @@ export default function App() {
           </button>
         </div>
 
-        <div className="sticky top-0 z-10 bg-cream/85 backdrop-blur-md py-2 -mx-4 px-4">
+        <div className="sticky top-0 z-10 bg-cream/95 sm:bg-cream/85 sm:backdrop-blur-md py-2 -mx-4 px-4">
           <StepIndicator step={currentStep} lang={lang} />
         </div>
 
@@ -573,7 +576,7 @@ export default function App() {
 
         {privacySheetOpen && (
           <div
-            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/40 backdrop-blur-sm p-0 sm:p-4 animate-fade-up"
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/60 sm:bg-ink/40 sm:backdrop-blur-sm p-0 sm:p-4 animate-fade-up"
             role="dialog"
             aria-modal="true"
             aria-label="What happens to your data"

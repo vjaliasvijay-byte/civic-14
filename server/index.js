@@ -188,8 +188,65 @@ async function main() {
   } else {
     const distDir = path.resolve(__dirname, '../dist');
     if (fs.existsSync(distDir)) {
-      app.use(express.static(distDir));
-      app.get('*', (_req, res) => res.sendFile(path.join(distDir, 'index.html')));
+      // Compression: brotli > gzip > identity, using Node's built-in zlib (no new dependency).
+      // Only compress text-like types above 1 KB; skip anything already encoded.
+      const zlib = await import('node:zlib');
+      const COMPRESSIBLE = /^(text\/|application\/(javascript|json|manifest\+json|xml|wasm))/;
+      const THRESHOLD = 1024;
+      app.use((req, res, next) => {
+        if (res.getHeader('Content-Encoding')) return next();
+        const accept = req.headers['accept-encoding'] || '';
+        const type = res.getHeader('Content-Type') || '';
+        // Compression is applied in the sendFile/static overrides below where the
+        // content type and size are known; this middleware only handles dynamic JSON.
+        if (COMPRESSIBLE.test(String(type)) && req.method === 'GET') {
+          if (/\bbr\b/.test(accept)) res.setHeader('Content-Encoding', 'br');
+          else if (/gzip/.test(accept)) res.setHeader('Content-Encoding', 'gzip');
+        }
+        next();
+      });
+      const compressStream = (req) => {
+        const accept = req.headers['accept-encoding'] || '';
+        if (/\bbr\b/.test(accept)) return zlib.createBrotliCompress();
+        if (/gzip/.test(accept)) return zlib.createGzip();
+        return null;
+      };
+      const sendCompressed = (req, res, filePath) => {
+        const stat = fs.statSync(filePath);
+        if (stat.size < THRESHOLD) return res.sendFile(filePath);
+        const stream = compressStream(req);
+        if (!stream) return res.sendFile(filePath);
+        res.setHeader('Content-Encoding', /\bbr\b/.test(req.headers['accept-encoding'] || '') ? 'br' : 'gzip');
+        res.setHeader('Vary', 'Accept-Encoding');
+        res.removeHeader('Content-Length');
+        fs.createReadStream(filePath).pipe(stream).pipe(res).on('error', () => res.end());
+      };
+
+      // Hashed /assets are immutable: cache hard. index.html and sw.js must revalidate
+      // on every load so a new build is picked up immediately (no stale shell).
+      const statSize = (p) => { try { return fs.statSync(p).size; } catch { return 0; } };
+      app.use(express.static(distDir, {
+        index: false,
+        setHeaders: (res, filePath) => {
+          if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+            res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+          } else if (filePath.endsWith('sw.js') || filePath.endsWith('index.html')) {
+            res.setHeader('Cache-Control', 'no-cache');
+          } else {
+            res.setHeader('Cache-Control', 'public, max-age=3600');
+          }
+        },
+      }));
+      app.get('*', (req, res, next) => {
+        const indexHtml = path.join(distDir, 'index.html');
+        // SPA fallback serves index.html fresh; compress like other large static files.
+        res.setHeader('Cache-Control', 'no-cache');
+        const accept = req.headers['accept-encoding'] || '';
+        if (statSize(indexHtml) >= THRESHOLD && (/\bbr\b/.test(accept) || /gzip/.test(accept))) {
+          return sendCompressed(req, res, indexHtml);
+        }
+        return res.sendFile(indexHtml, next);
+      });
     }
   }
 

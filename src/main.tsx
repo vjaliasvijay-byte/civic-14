@@ -1,16 +1,19 @@
-import { Component, StrictMode } from 'react';
+import { Component, StrictMode, Suspense, lazy } from 'react';
 import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App.tsx';
-import OfficerConsole from '@/components/OfficerConsole';
-import Insights from '@/components/Insights';
-import Privacy from '@/components/Privacy';
-import Demo from '@/components/Demo';
-import Evidence from '@/components/Evidence';
-import Pitch from '@/components/Pitch';
-import Architecture from '@/components/Architecture';
-import Risks from '@/components/Risks';
+import Skeleton from '@/components/ui/Skeleton';
 import './index.css';
+
+// Non-home pages load on demand: the home flow never downloads their code.
+const OfficerConsole = lazy(() => import('@/components/OfficerConsole'));
+const Insights = lazy(() => import('@/components/Insights'));
+const Privacy = lazy(() => import('@/components/Privacy'));
+const Demo = lazy(() => import('@/components/Demo'));
+const Evidence = lazy(() => import('@/components/Evidence'));
+const Pitch = lazy(() => import('@/components/Pitch'));
+const Architecture = lazy(() => import('@/components/Architecture'));
+const Risks = lazy(() => import('@/components/Risks'));
 
 // Last line of defence: a rendering error shows a friendly screen instead of a blank page.
 class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
@@ -54,7 +57,15 @@ const Page = path.startsWith('/officer')
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <ErrorBoundary>
-      <Page />
+      <Suspense fallback={
+        <div className="min-h-screen flex items-center justify-center flex-col gap-3 p-6">
+          <Skeleton className="h-8 w-40" />
+          <Skeleton className="h-4 w-64" />
+          <Skeleton className="h-40 w-full max-w-md" />
+        </div>
+      }>
+        <Page />
+      </Suspense>
     </ErrorBoundary>
   </StrictMode>
 );

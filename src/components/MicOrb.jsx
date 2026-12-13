@@ -1,9 +1,20 @@
 // MicOrb: 160px gradient orb with distinct animations for idle, listening, processing, and speaking states.
+// All animations are transform/opacity only (compositor-friendly), and paused while the
+// tab is hidden (prefers-reduced-motion is handled globally in index.css).
+import { useEffect, useState } from 'react';
 import { Mic, Square, Volume2 } from 'lucide-react';
 import { makeT } from '@/i18n';
 
 export default function MicOrb({ listening, busy = false, hfPhase = null, onClick, lang, disabled }) {
   const t = makeT(lang);
+  const [hidden, setHidden] = useState(() => typeof document !== 'undefined' && document.hidden);
+  useEffect(() => {
+    const onVis = () => setHidden(document.hidden);
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
+  // animation-play-state: paused keeps the current frame while the tab is hidden.
+  const pauseStyle = hidden ? { animationPlayState: 'paused' } : undefined;
 
   const isSpeaking = hfPhase === 'speaking' || hfPhase === 'prompt';
   const isListening = listening || hfPhase === 'listening';
@@ -25,17 +36,18 @@ export default function MicOrb({ listening, busy = false, hfPhase = null, onClic
           <span
             aria-hidden="true"
             className="absolute w-[176px] h-[176px] rounded-full bg-accent/20 animate-orb-breathe pointer-events-none"
+            style={pauseStyle}
           />
         )}
 
         {/* Listening: animated concentric rings */}
         {isListening && (
           <>
-            <span aria-hidden="true" className="absolute w-[160px] h-[160px] rounded-full bg-accent/35 animate-pulse-ring pointer-events-none" />
+            <span aria-hidden="true" className="absolute w-[160px] h-[160px] rounded-full bg-accent/35 animate-pulse-ring pointer-events-none" style={pauseStyle} />
             <span
               aria-hidden="true"
               className="absolute w-[160px] h-[160px] rounded-full bg-accent/20 animate-pulse-ring pointer-events-none"
-              style={{ animationDelay: '0.55s' }}
+              style={{ animationDelay: '0.55s', ...(pauseStyle || {}) }}
             />
           </>
         )}
@@ -43,11 +55,11 @@ export default function MicOrb({ listening, busy = false, hfPhase = null, onClic
         {/* Speaking: emerald ring ripple */}
         {isSpeaking && (
           <>
-            <span aria-hidden="true" className="absolute w-[160px] h-[160px] rounded-full border-2 border-accent-light/60 animate-speak-ripple pointer-events-none" />
+            <span aria-hidden="true" className="absolute w-[160px] h-[160px] rounded-full border-2 border-accent-light/60 animate-speak-ripple pointer-events-none" style={pauseStyle} />
             <span
               aria-hidden="true"
               className="absolute w-[160px] h-[160px] rounded-full border-2 border-accent/45 animate-speak-ripple pointer-events-none"
-              style={{ animationDelay: '0.45s' }}
+              style={{ animationDelay: '0.45s', ...(pauseStyle || {}) }}
             />
           </>
         )}
@@ -58,6 +70,7 @@ export default function MicOrb({ listening, busy = false, hfPhase = null, onClic
             aria-hidden="true"
             viewBox="0 0 184 184"
             className="absolute w-[184px] h-[184px] animate-spin-arc pointer-events-none"
+            style={pauseStyle}
           >
             <circle
               cx="92"
@@ -106,7 +119,7 @@ export default function MicOrb({ listening, busy = false, hfPhase = null, onClic
                   rx="2.5"
                   fill="currentColor"
                   className="origin-center animate-wave"
-                  style={{ animationDelay: `${i * 0.12}s` }}
+                  style={{ animationDelay: `${i * 0.12}s`, ...(pauseStyle || {}) }}
                 />
               ))}
             </svg>

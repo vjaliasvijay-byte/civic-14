@@ -149,9 +149,22 @@
     background-color: var(--cl-glass-bg);
     border: 1px solid var(--cl-border-subtle);
     box-shadow: var(--cl-shadow-soft);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
     @apply rounded-card transition-all duration-200;
+  }
+  /* backdrop-filter is expensive on large areas for small screens: use a solid
+     translucent background under 640px, blur only from sm upward. */
+  @media (max-width: 639.98px) {
+    .glass-card {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      background-color: var(--cl-glass-bg-solid, var(--cl-glass-bg));
+    }
+  }
+  @media (min-width: 640px) {
+    .glass-card {
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
   }
   .chip {
     background-color: rgb(var(--cl-surface-rgb));

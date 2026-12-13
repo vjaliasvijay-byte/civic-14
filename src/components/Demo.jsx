@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowLeft, BarChart3, Bell, CheckCircle2, Clock, Mic, Play, Pause, RotateCcw, ChevronRight } from 'lucide-react';
 import { SUPPORTED_LANGS, makeT, friendlyDate } from '@/i18n';
+import { loadScriptFonts } from '@/i18n/fonts';
 import OfficerLadder, { StatusBadge } from './OfficerLadder';
 
 const LANG_KEYS = { en: 'langEn', hi: 'langHi', ta: 'langTa', kn: 'langKn', te: 'langTe' };
@@ -165,6 +166,7 @@ export default function Demo() {
   const changeLang = (nextLang) => {
     if (nextLang === lang) return;
     setLang(nextLang);
+    loadScriptFonts(SUPPORTED_LANGS); // the demo shows every script's sample text
     reset();
   };
 
@@ -181,7 +183,7 @@ export default function Demo() {
 
   return (
     <div className="min-h-screen bg-cream pb-16">
-      <header className="w-full bg-white/80 backdrop-blur border-b border-ink/10">
+      <header className="w-full bg-white/95 sm:bg-white/80 sm:backdrop-blur border-b border-ink/10">
         <div className="max-w-3xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
             <span className="inline-flex items-center rounded-full bg-warn-wash border border-warn/40 text-warn px-3 py-1 text-xs font-extrabold tracking-wide shrink-0">
